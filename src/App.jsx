@@ -179,10 +179,10 @@ function App() {
                 <button onClick={clearError} className="close-error">×</button>
               </div>
             )}
-            <div className="connection-info">
+            {/* <div className="connection-info">
               <p>🔧 Make sure the Go backend is running on localhost:8080</p>
               <p>📱 Enter your name and click Connect to start playing!</p>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
