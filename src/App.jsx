@@ -144,6 +144,16 @@ function App() {
     setError('');
   };
 
+  // Update current player rating from leaderboard
+  useEffect(() => {
+    if (currentPlayer && leaderboard.length > 0) {
+      const updatedPlayer = leaderboard.find(p => p.id === currentPlayer.id);
+      if (updatedPlayer && updatedPlayer.rating !== currentPlayer.rating) {
+        setCurrentPlayer(prev => ({ ...prev, rating: updatedPlayer.rating }));
+      }
+    }
+  }, [leaderboard, currentPlayer]);
+
   useEffect(() => {
     return () => {
       if (wsService) {
@@ -194,7 +204,10 @@ function App() {
       <header className="app-header">
         <h1>🎮 Multiplayer Tic-Tac-Toe</h1>
         <div className="player-info">
-          <span>Welcome, {currentPlayer?.name}!</span>
+          <div className="user-details">
+            <span className="username">{currentPlayer?.name}</span>
+            <span className="rating">Rating: {currentPlayer?.rating || 1000}</span>
+          </div>
           <button onClick={disconnect} className="disconnect-btn">
             Disconnect
           </button>
@@ -209,59 +222,65 @@ function App() {
       )}
 
       <main className="app-main">
-        {!gameState ? (
-          <div className="game-lobby">
-            <div className="lobby-content">
-              <h2>Ready to play?</h2>
-              {isInQueue ? (
-                <div className="queue-status">
-                  <div className="loading-spinner"></div>
-                  <p>Looking for an opponent...</p>
-                  <button onClick={leaveQueue} className="leave-queue-btn">
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                <button onClick={joinQueue} className="join-queue-btn">
-                  Find Game
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="game-area">
-            <div className="game-info">
-              <div className="game-players">
-                <div className={`player ${gameState.mySymbol === 'X' ? 'active' : ''}`}>
-                  You ({gameState.mySymbol})
-                </div>
-                <div className="vs">VS</div>
-                <div className={`player ${gameState.mySymbol === 'O' ? 'active' : ''}`}>
-                  {gameState.opponentName} ({gameState.mySymbol === 'X' ? 'O' : 'X'})
+        <div className="game-container">
+          <div className="game-section">
+            {!gameState ? (
+              <div className="game-lobby">
+                <div className="lobby-content">
+                  <h2>Ready to play?</h2>
+                  {isInQueue ? (
+                    <div className="queue-status">
+                      <div className="loading-spinner"></div>
+                      <p>Looking for an opponent...</p>
+                      <button onClick={leaveQueue} className="leave-queue-btn">
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button onClick={joinQueue} className="join-queue-btn">
+                      Find Game
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="game-status">
-                {getGameStatusMessage()}
-              </div>
-            </div>
+            ) : (
+              <div className="game-area">
+                <div className="game-info">
+                  <div className="game-players">
+                    <div className={`player ${gameState.mySymbol === 'X' ? 'active' : ''}`}>
+                      You ({gameState.mySymbol})
+                    </div>
+                    <div className="vs">VS</div>
+                    <div className={`player ${gameState.mySymbol === 'O' ? 'active' : ''}`}>
+                      {gameState.opponentName} ({gameState.mySymbol === 'X' ? 'O' : 'X'})
+                    </div>
+                  </div>
+                  <div className="game-status">
+                    {getGameStatusMessage()}
+                  </div>
+                </div>
 
-            <GameBoard
-              board={gameState.board}
-              onCellClick={makeMove}
-              disabled={!gameState.isMyTurn || gameState.status !== STATUS_PLAYING}
-            />
+                <GameBoard
+                  board={gameState.board}
+                  onCellClick={makeMove}
+                  disabled={!gameState.isMyTurn || gameState.status !== STATUS_PLAYING}
+                />
 
-            {gameState.status === STATUS_FINISHED && (
-              <div className="game-finished">
-                <button onClick={startNewGame} className="new-game-btn">
-                  Play Again
-                </button>
+                {gameState.status === STATUS_FINISHED && (
+                  <div className="game-finished">
+                    <button onClick={startNewGame} className="new-game-btn">
+                      Play Again
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
-        )}
 
-        <Leaderboard players={leaderboard} currentPlayer={currentPlayer} />
+          <div className="leaderboard-section">
+            <Leaderboard players={leaderboard} currentPlayer={currentPlayer} />
+          </div>
+        </div>
       </main>
     </div>
   );

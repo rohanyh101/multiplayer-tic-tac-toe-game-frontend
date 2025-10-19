@@ -9,19 +9,22 @@ export class WebSocketService {
     this.reconnectDelay = 1000;
     this.messageHandlers = {};
     
-    // Use ws for development, wss for production
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    
-    // For production, use environment variable or fallback to Railway URL
-    // For development, use localhost
+    // Use environment variable or fallback to current setup
+    const backendUrl = import.meta.env.VITE_BACKEND_URL;
     let host;
-    if (window.location.hostname === 'localhost') {
-      host = 'localhost:8080';
+    
+    if (backendUrl) {
+      // Use environment variable if available
+      host = backendUrl;
     } else {
-      // Production: Use Railway backend URL
-      host = process.env.REACT_APP_BACKEND_URL || 'multiplayer-tic-tac-toe-game-backend-production.up.railway.app';
+      // Fallback to current logic for local development
+      host = window.location.hostname === 'localhost' 
+        ? 'localhost:8080'
+        : window.location.host;
     }
     
+    // Use wss for production (https) or when using a production backend URL
+    const protocol = (window.location.protocol === 'https:' || (backendUrl && !backendUrl.includes('localhost'))) ? 'wss:' : 'ws:';
     this.url = `${protocol}//${host}/ws?name=${encodeURIComponent(playerName)}`;
   }
 
@@ -39,9 +42,7 @@ export class WebSocketService {
 
         this.ws.onmessage = (event) => {
           try {
-            console.log('📨 Raw WebSocket message:', event.data);
             const message = JSON.parse(event.data);
-            console.log('📋 Parsed WebSocket message:', message);
             this.handleMessage(message);
           } catch (error) {
             console.error('❌ Error parsing WebSocket message:', error, event.data);
@@ -86,7 +87,6 @@ export class WebSocketService {
 
   send(message) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      console.log('📤 Sending WebSocket message:', message);
       this.ws.send(JSON.stringify(message));
     } else {
       console.error('❌ WebSocket is not connected. ReadyState:', this.ws?.readyState);
